@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locker System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-wrapper {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 700px;
+        }
+        
+        .users-list {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 200px;
+        }
+        
+        .users-list h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .user-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .user-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .user-role {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .user-info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        
+        .dashboard-container {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-greeting {
+            flex: 1;
+        }
+        
+        .tabs {
+            background: white;
+            display: flex;
+            border-bottom: 2px solid #eee;
+            padding: 0 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            min-height: 400px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .notes-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .notes-actions button {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            max-width: 150px;
+        }
+        
+        .notes-list {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 200px;
+            padding: 15px;
+            background: #f9f9f9;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+        
+        .notes-list-container {
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+        
+        .note-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .note-editor h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .note-editor textarea {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: none;
+            min-height: 300px;
+        }
+        
+        .note-editor textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+        }
+        
+        .note-editor-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .note-editor-buttons button {
+            padding: 8px 20px;
+            font-size: 14px;
+            max-width: 120px;
+        }
+        
+        .save-note-btn {
+            background: #27ae60 !important;
+        }
+        
+        .save-note-btn:hover {
+            background: #229954 !important;
+        }
+        
+        .close-editor-btn {
+            background: #95a5a6 !important;
+        }
+        
+        .close-editor-btn:hover {
+            background: #7f8c8d !important;
+        }
+        
+        .note-item {
+            padding: 12px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .note-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .note-item button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .note-item button:hover {
+            opacity: 0.8;
+        }
+        
+        /* File Management Styles */
+        .files-section {
+            padding: 20px;
+        }
+        
+        .files-actions {
+            margin-bottom: 20px;
+        }
+        
+        .files-actions button {
+            padding: 10px 20px;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        
+        .drop-zone {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 50px 20px;
+            text-align: center;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            color: #666;
+        }
+        
+        .drop-zone:hover {
+            border-color: #764ba2;
+            background: rgba(102,126,234,0.05);
+        }
+        
+        .drop-zone.dragover {
+            background: rgba(102,126,234,0.15);
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+        
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .file-item {
+            padding: 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-item:hover {
+            background: #f0f0f0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-actions button {
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .no-files {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+        
+        /* File Viewer Modal */
+        .file-viewer-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .file-viewer-content {
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 10px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .viewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .viewer-header h2 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .close-viewer {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .close-viewer:hover {
+            background: #c0392b;
+        }
+        
+        #pdfViewer {
+            width: 100%;
+            height: 500px;
+        }
+        
+        #audioPlayer {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .note-item.selected {
+            background: #e8eef7;
+            border-left-color: #764ba2;
+        }
+        
+        .no-notes {
+            color: #e74c3c;
+            text-align: center;
+            padding: 30px;
+            font-size: 16px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .modal-buttons button {
+            padding: 10px 20px;
+            max-width: 150px;
+            font-size: 14px;
+        }
+        
+        .cancel-btn {
+            background: #95a5a6 !important;
+        }
+        
+        .forgot-password-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .forgot-password-link a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .forgot-password-link a:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: #d5f4e6;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Wrapper -->
+    <div class="login-wrapper" id="loginWrapper">
+        <!-- Users List -->
+        <div class="users-list">
+            <h3>👥 Users</h3>
+            <div id="usersList"></div>
+        </div>
+        
+        <!-- Login Form -->
+        <div class="login-container" id="loginForm">
+            <h1>🔐 Locker System</h1>
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit">Login</button>
+                <div class="error" id="errorMessage"></div>
+                <div class="forgot-password-link">
+                    <a onclick="openForgotPasswordModal()">Forgot Password?</a>
+                </div>
+                <div class="forgot-password-link">
+                    <a onclick="openCreateUserModal()">No User? Create!</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <div class="dashboard-header">
+            <div class="user-greeting">
+                <h2>Welcome, <span id="currentUser"></span></h2>
+                <p id="roleDisplay"></p>
+            </div>
+            <div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <button id="deleteAccountBtn" class="logout-btn" onclick="deleteAccount()" style="background: #e74c3c !important; margin-left: 10px;">🗑️ Delete Account</button>
+            </div>
+        </div>
+        
+        <div class="tabs" id="dashboardTabs">
+            <button class="tab active" data-tab="mynotes" onclick="switchTab('mynotes', this)">📝 My Notes</button>
+            <button class="tab" data-tab="myfiles" onclick="switchTab('myfiles', this)">📄 My Files</button>
+            <!-- admin tabs will be added dynamically -->
+        </div>
+        
+        <!-- My Notes Tab -->
+        <div class="tab-content active" id="mynotes">
+            <div class="notes-actions">
+                <button onclick="openNewNoteModal()">+ New Note</button>
+                <button onclick="deleteSelectedNote()" style="background: #e74c3c !important;">✕ Delete Note</button>
+                <button onclick="openRenameNoteModal()" style="background: #f39c12 !important;">✎ Rename Note</button>
+            </div>
+            <div class="notes-list" id="notesList">
+                <div style="grid-column: 1/-1;">
+                    <div class="no-notes">No Notes Found!</div>
+                </div>
+            </div>
+        </div>
+        <!-- My Files Tab -->
+        <div class="tab-content" id="myfiles">
+            <div class="files-section">
+                <div class="files-actions">
+                    <button onclick="triggerFileInput()">📁 Choose File</button>
+                </div>
+                <div class="drop-zone" id="dropZone">Drag & drop PDF or mp3 files here</div>
+                <input type="file" id="fileInput" style="display:none;" accept=".pdf,.mp3" multiple>
+                <ul class="file-list" id="fileList"></ul>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">New Note</h2>
+            <input type="text" id="noteName" placeholder="Enter note name" required>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button onclick="confirmNoteAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Forgot Password -->
+    <div class="modal" id="forgotPasswordModal">
+        <div class="modal-content">
+            <h2 id="forgotPasswordTitle">Forgot Password</h2>
+            <input type="text" id="forgotUsername" placeholder="Enter your username" required>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeForgotPasswordModal()">Cancel</button>
+                <button onclick="selectForgotPasswordAction()">Next</button>
+            </div>
+            <div id="forgotPasswordMessage"></div>
+        </div>
+    </div>
+    
+    <!-- Modal for Security Question -->
+    <div class="modal" id="securityQuestionModal">
+        <div class="modal-content">
+            <h2>🔒 Security Question</h2>
+            <p id="securityQuestion"></p>
+            <input type="text" id="securityAnswer" placeholder="Enter your answer" required>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeForgotPasswordModal()">Cancel</button>
+                <button onclick="verifySecurity()">Verify</button>
+            </div>
+            <div id="securityMessage"></div>
+        </div>
+    </div>
+    
+    <!-- Modal for Reset Password -->
+    <div class="modal" id="resetPasswordModal">
+        <div class="modal-content">
+            <h2>Reset Password</h2>
+            <input type="password" id="newPassword" placeholder="Enter new password" required>
+            <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeForgotPasswordModal()">Cancel</button>
+                <button onclick="resetPassword()">Reset Password</button>
+            </div>
+            <div id="resetMessage"></div>
+        </div>
+    </div>
+    
+    <!-- Modal for Create User -->
+    <div class="modal" id="createUserModal">
+        <div class="modal-content">
+            <h2>Create User</h2>
+            <div class="form-group">
+                <label for="newUserName">Name:</label>
+                <input type="text" id="newUserName" placeholder="Enter name" required>
+            </div>
+            <div class="form-group">
+                <label>Create a strong password:</label>
+                <input type="password" id="newUserPassword" placeholder="Password" required>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password:</label>
+                <input type="password" id="newUserPasswordConfirm" placeholder="Confirm Password" required>
+            </div>
+            <p>First you will send an approval request to admin to let you create user.</p>
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeCreateUserModal()">Cancel</button>
+                <button onclick="submitCreateUser()">Submit</button>
+            </div>
+            <div id="createUserMessage"></div>
+        </div>
+    </div>
+    
+    <!-- File Viewer Modal -->
+    <div class="file-viewer-modal" id="fileViewerModal">
+        <div class="file-viewer-content">
+            <div class="viewer-header">
+                <h2 id="viewerTitle">File Viewer</h2>
+                <button class="close-viewer" onclick="closeFileViewer()">Close</button>
+            </div>
+            <div id="viewerBody"></div>
+            <button class="close-viewer" onclick="deleteViewingFile()" style="margin-top: 15px; background: #e74c3c;">Delete File</button>
+        </div>
+    </div>
+
+    <script>
+        // User database
+        const users = [
+            {
+                id: 1,
+                username: "Admin",
+                password: "111243340009991234909090",
+                role: "admin"
+            },
+            {
+                id: 2,
+                username: "test1",
+                password: "test",
+                role: "normal"
+            },
+            {
+                id: 3,
+                username: "test2",
+                password: "test",
+                role: "normal"
+            }
+        ];
+        
+        let currentUser = null;
+        let userNotes = {};
+        let userFiles = {};
+        let selectedNoteId = null;
+        let currentModalAction = null;
+        
+        // Approval request queues
+        let passwordResetRequests = [];
+        let userCreateRequests = []; // each: {name,password, status:'pending'}
+        
+        function saveRequests() {
+            localStorage.setItem('passwordResetRequests', JSON.stringify(passwordResetRequests));
+            localStorage.setItem('userCreateRequests', JSON.stringify(userCreateRequests));
+        }
+        function loadRequests() {
+            const pr = localStorage.getItem('passwordResetRequests');
+            const ur = localStorage.getItem('userCreateRequests');
+            if (pr) passwordResetRequests = JSON.parse(pr);
+            if (ur) userCreateRequests = JSON.parse(ur);
+        }
+        
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        function loadUsers() {
+            const stored = localStorage.getItem('users');
+            if (stored) {
+                const loadedUsers = JSON.parse(stored);
+                users.length = 0;
+                users.push(...loadedUsers);
+            }
+        }
+
+        
+        // LocalStorage Functions
+        function saveNotesToLocalStorage() {
+            localStorage.setItem('userNotes', JSON.stringify(userNotes));
+        }
+        
+        function loadNotesFromLocalStorage() {
+            const stored = localStorage.getItem('userNotes');
+            if (stored) {
+                userNotes = JSON.parse(stored);
+            }
+        }
+        
+        // File Storage Functions
+        function saveFilesToLocalStorage() {
+            localStorage.setItem('userFiles', JSON.stringify(userFiles));
+        }
+        
+        function loadFilesFromLocalStorage() {
+            const stored = localStorage.getItem('userFiles');
+            if (stored) {
+                userFiles = JSON.parse(stored);
+            }
+        }
+        
+        // File Management Functions
+        let currentViewingFileId = null;
+        
+        function loadUserFiles() {
+            const username = currentUser.username.toLowerCase();
+            if (!userFiles[username]) {
+                userFiles[username] = [];
+            }
+        }
+        
+        function renderFileList() {
+            const username = currentUser.username.toLowerCase();
+            const files = userFiles[username] || [];
+            const fileList = document.getElementById('fileList');
+            
+            if (files.length === 0) {
+                fileList.innerHTML = '<li class="no-files">No files imported yet.</li>';
+                return;
+            }
+            
+            fileList.innerHTML = files.map(file => `
+                <li class="file-item" onclick="openFileViewer(${file.id})" style="cursor: pointer;">
+                    <span class="file-name">${file.name}</span>
+                    <div class="file-actions">
+                        <button onclick="event.stopPropagation(); deleteFile(${file.id})" style="background: #e74c3c;">Delete</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+        
+        function triggerFileInput() {
+            document.getElementById('fileInput').click();
+        }
+        
+        function handleFiles(files) {
+            const username = currentUser.username.toLowerCase();
+            const allowedExt = ['pdf', 'mp3'];
+            
+            for (let file of files) {
+                const ext = file.name.split('.').pop().toLowerCase();
+                
+                if (!allowedExt.includes(ext)) {
+                    alert(`❌ File type not supported: .${ext}\\nSupported: PDF, mp3`);
+                    continue;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const fileObj = {
+                        id: Date.now(),
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        ext: ext
+                    };
+                    userFiles[username].push(fileObj);
+                    saveFilesToLocalStorage();
+                    renderFileList();
+                    alert(`✓ ${file.name} imported successfully!`);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function setupFileHandlers() {
+            const fileInput = document.getElementById('fileInput');
+            const dropZone = document.getElementById('dropZone');
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+                this.value = '';
+            });
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+        }
+        
+        function openFileViewer(fileId) {
+            const username = currentUser.username.toLowerCase();
+            const file = userFiles[username].find(f => f.id === fileId);
+            
+            if (!file) return;
+            
+            currentViewingFileId = fileId;
+            const modal = document.getElementById('fileViewerModal');
+            const viewerTitle = document.getElementById('viewerTitle');
+            const viewerBody = document.getElementById('viewerBody');
+            
+            viewerTitle.textContent = file.name;
+            
+            if (file.ext === 'pdf') {
+                viewerBody.innerHTML = `<iframe src="${file.data}" id="pdfViewer"></iframe>`;
+            } else if (file.ext === 'mp3') {
+                viewerBody.innerHTML = `<audio id="audioPlayer" controls><source src="${file.data}" type="audio/mpeg">Your browser does not support the audio element.</audio>`;
+            }
+            
+            modal.style.display = 'block';
+        }
+        
+        function closeFileViewer() {
+            document.getElementById('fileViewerModal').style.display = 'none';
+            currentViewingFileId = null;
+        }
+        
+        function deleteViewingFile() {
+            if (currentViewingFileId === null) return;
+            
+            if (confirm('Are you sure you want to delete this file?')) {
+                deleteFile(currentViewingFileId);
+                closeFileViewer();
+            }
+        }
+        
+        function deleteFile(fileId) {
+            const username = currentUser.username.toLowerCase();
+            userFiles[username] = userFiles[username].filter(f => f.id !== fileId);
+            saveFilesToLocalStorage();
+            renderFileList();
+        }
+        
+        function initializeUsersList() {
+            const usersList = document.getElementById("usersList");
+            usersList.innerHTML = users.map(user => `
+                <div class="user-item">
+                    <div class="user-name">${user.username} (${user.role})</div>
+                </div>
+            `).join("");
+        }
+        
+        function login(event) {
+            event.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const errorMessage = document.getElementById("errorMessage");
+            
+            const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                selectedNoteId = null;
+                errorMessage.textContent = "";
+                loadUserNotes();
+                loadUserFiles();
+                showDashboard();
+            } else {
+                errorMessage.textContent = "Invalid username or password";
+            }
+        }
+        
+        function showDashboard() {
+            document.getElementById("loginWrapper").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+            document.getElementById("currentUser").textContent = currentUser.username;
+            document.getElementById("roleDisplay").textContent = "Role: " + (currentUser.role === "admin" ? "Administrator" : "Normal User");
+            renderNotesList();
+            renderFileList();
+            setupFileHandlers();
+            const tabsContainer = document.getElementById('dashboardTabs');
+            // remove admin tabs if present and not admin
+            ['passwordApprovals','userApprovals'].forEach(id => {
+                const btn = tabsContainer.querySelector(`.tab[data-tab="${id}"]`);
+                if (btn && currentUser.role !== 'admin') {
+                    btn.remove();
+                    const content = document.getElementById(id);
+                    if (content) content.remove();
+                }
+            });
+            if (currentUser.role === 'admin') {
+                addAdminTabs();
+                renderPasswordRequests();
+                renderUserCreateRequests();
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            selectedNoteId = null;
+            document.getElementById("loginWrapper").style.display = "flex";
+            document.getElementById("dashboard").style.display = "none";
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+        }
+        
+        function switchTab(tabName, elem) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            const targetTab = document.getElementById(tabName);
+            if (targetTab) targetTab.classList.add('active');
+            if (elem) elem.classList.add('active');
+            
+            // Refresh content when switching tabs
+            if (tabName === 'passwordApprovals') {
+                renderPasswordRequests();
+            } else if (tabName === 'userApprovals') {
+                renderUserCreateRequests();
+            }
+        }
+        
+        // Notes Functions
+        function loadUserNotes() {
+            const username = currentUser.username.toLowerCase();
+            if (!userNotes[username]) {
+                userNotes[username] = [];
+            }
+        }
+        
+        function renderNotesList() {
+            const username = currentUser.username.toLowerCase();
+            const notes = userNotes[username] || [];
+            const notesList = document.getElementById("notesList");
+            
+            if (notes.length === 0) {
+                notesList.innerHTML = '<div style="grid-column: 1/-1;"><div class="no-notes">No Notes Found!</div></div>';
+                selectedNoteId = null;
+                return;
+            }
+            
+            const listHTML = notes.map(note => `
+                <div class="note-item ${selectedNoteId === note.id ? 'selected' : ''}" onclick="selectNote(${note.id})">
+                    <strong>${note.name}</strong>
+                </div>
+            `).join("");
+            
+            const editorHTML = selectedNoteId ? (() => {
+                const selectedNote = notes.find(n => n.id === selectedNoteId);
+                return selectedNote ? `
+                    <div class="note-editor">
+                        <h3>📝 ${selectedNote.name}</h3>
+                        <textarea id="noteContent" placeholder="Start typing your note here...">${selectedNote.content}</textarea>
+                        <div class="note-editor-buttons">
+                            <button class="close-editor-btn" onclick="closeEditor()">Close</button>
+                            <button class="save-note-btn" onclick="saveNote()">Save</button>
+                        </div>
+                    </div>
+                ` : '';
+            })() : '<div class="note-editor"><div style="text-align: center; color: #999; padding: 50px; font-size: 16;">Select a note to start editing</div></div>';
+            
+            notesList.innerHTML = `
+                <div class="notes-list-container">${listHTML}</div>
+                ${editorHTML}
+            `;
+        }
+        
+        function selectNote(noteId) {
+            if (selectedNoteId === noteId) {
+                selectedNoteId = null;
+            } else {
+                selectedNoteId = noteId;
+            }
+            renderNotesList();
+        }
+        
+        // --- File Functions ---
+        
+        // --- Admin utilities ---
+        function addAdminTabs() {
+            const tabsContainer = document.getElementById('dashboardTabs');
+            // avoid duplicate insert
+            if (document.querySelector('.tab[data-tab="passwordApprovals"]')) return;
+            const pwdBtn = document.createElement('button');
+            pwdBtn.className = 'tab';
+            pwdBtn.setAttribute('data-tab','passwordApprovals');
+            pwdBtn.textContent = '🔑 Password Reset Approval';
+            pwdBtn.onclick = function() { switchTab('passwordApprovals', this); };
+            const createBtn = document.createElement('button');
+            createBtn.className = 'tab';
+            createBtn.setAttribute('data-tab','userApprovals');
+            createBtn.textContent = '👤 User Create Approval';
+            createBtn.onclick = function() { switchTab('userApprovals', this); };
+            tabsContainer.appendChild(pwdBtn);
+            tabsContainer.appendChild(createBtn);
+            // also add empty tab content containers if not exist
+            if (!document.getElementById('passwordApprovals')) {
+                const div = document.createElement('div');
+                div.className = 'tab-content';
+                div.id = 'passwordApprovals';
+                div.innerHTML = '<div id="passwordRequestsList"></div>';
+                // append after last tab-content
+                const lastTab = document.querySelector('.tab-content:last-of-type');
+                if (lastTab && lastTab.parentNode) {
+                    lastTab.parentNode.insertBefore(div, lastTab.nextSibling);
+                } else {
+                    tabsContainer.parentNode.appendChild(div);
+                }
+            }
+            if (!document.getElementById('userApprovals')) {
+                const div = document.createElement('div');
+                div.className = 'tab-content';
+                div.id = 'userApprovals';
+                div.innerHTML = '<div id="userRequestsList"></div>';
+                const lastTab = document.querySelector('.tab-content:last-of-type');
+                if (lastTab && lastTab.parentNode) {
+                    lastTab.parentNode.insertBefore(div, lastTab.nextSibling);
+                } else {
+                    tabsContainer.parentNode.appendChild(div);
+                }
+            }
+        }
+        
+        function renderPasswordRequests() {
+            const container = document.getElementById('passwordRequestsList');
+            if (!container) return;
+            if (passwordResetRequests.length === 0) {
+                container.innerHTML = '<p>No password reset requests.</p>';
+                return;
+            }
+            container.innerHTML = passwordResetRequests.map((req, idx) => `
+                <div class="note-item">
+                    <span>${req.username}</span>
+                    <button onclick="approvePassword(${idx})">Approve</button>
+                    <button onclick="denyPassword(${idx})">Deny</button>
+                </div>
+            `).join('');
+        }
+        
+        function renderUserCreateRequests() {
+            const container = document.getElementById('userRequestsList');
+            if (!container) return;
+            if (userCreateRequests.length === 0) {
+                container.innerHTML = '<p>No user creation requests.</p>';
+                return;
+            }
+            container.innerHTML = userCreateRequests.map((req, idx) => `
+                <div class="note-item">
+                    <span>${req.name}</span>
+                    <button onclick="approveUser(${idx})">Approve</button>
+                    <button onclick="denyUser(${idx})">Deny</button>
+                </div>
+            `).join('');
+        }
+        
+        function approvePassword(index) {
+            const req = passwordResetRequests[index];
+            const newPass = prompt(`Set new password for ${req.username}:`);
+            if (newPass) {
+                const user = users.find(u => u.username === req.username);
+                if (user) user.password = newPass;
+                passwordResetRequests.splice(index,1);
+                saveRequests();
+                renderPasswordRequests();
+                alert('Password reset for '+req.username);
+            }
+        }
+        
+        function denyPassword(index) {
+            passwordResetRequests.splice(index,1);
+            saveRequests();
+            renderPasswordRequests();
+        }
+        
+        function approveUser(index) {
+            const req = userCreateRequests[index];
+            users.push({
+                id: users.length+1,
+                username: req.name,
+                password: req.password,
+                role: 'normal'
+            });
+            userCreateRequests.splice(index,1);
+            saveRequests();
+            saveUsers();
+            renderUserCreateRequests();
+            initializeUsersList();
+            alert('User '+req.name+' created.');
+        }
+        
+        function denyUser(index) {
+            userCreateRequests.splice(index,1);
+            saveRequests();
+            renderUserCreateRequests();
+        }
+
+        function deleteAccount() {
+            if (confirm(`Are you sure you want to delete your account? This cannot be undone.`))  {
+                const username = currentUser.username;
+                users = users.filter(u => u.username !== username);
+                saveUsers();
+                alert('Account deleted. Logging out...');
+                logout();
+            }
+        }
+  
+        function saveNote() {
+            const username = currentUser.username.toLowerCase();
+            const note = userNotes[username].find(n => n.id === selectedNoteId);
+            const content = document.getElementById("noteContent").value;
+            
+            if (note) {
+                note.content = content;
+                saveNotesToLocalStorage();
+                alert("Note saved successfully!");
+            }
+        }
+        
+        function closeEditor() {
+            selectedNoteId = null;
+            renderNotesList();
+        }
+        
+        function openNewNoteModal() {
+            currentModalAction = 'new';
+            document.getElementById("modalTitle").textContent = "Create New Note";
+            document.getElementById("noteName").value = "";
+            document.getElementById("noteName").placeholder = "Enter note name";
+            document.getElementById("noteModal").style.display = "block";
+        }
+        
+        function openRenameNoteModal() {
+            if (selectedNoteId === null) {
+                const username = currentUser.username.toLowerCase();
+                const notes = userNotes[username] || [];
+                if (notes.length === 0) {
+                    renderNotesList();
+                    return;
+                }
+                alert("Please select a note to rename");
+                return;
+            }
+            
+            currentModalAction = 'rename';
+            const username = currentUser.username.toLowerCase();
+            const note = userNotes[username].find(n => n.id === selectedNoteId);
+            
+            document.getElementById("modalTitle").textContent = "Rename Note";
+            document.getElementById("noteName").value = note.name;
+            document.getElementById("noteName").placeholder = "Enter new note name";
+            document.getElementById("noteModal").style.display = "block";
+        }
+        
+        function confirmNoteAction() {
+            const noteName = document.getElementById("noteName").value.trim();
+            
+            if (!noteName) {
+                alert("Please enter a note name");
+                return;
+            }
+            
+            const username = currentUser.username.toLowerCase();
+            
+            if (currentModalAction === 'new') {
+                const newNote = {
+                    id: Date.now(),
+                    name: noteName,
+                    content: ""
+                };
+                userNotes[username].push(newNote);
+            } else if (currentModalAction === 'rename') {
+                const note = userNotes[username].find(n => n.id === selectedNoteId);
+                if (note) {
+                    note.name = noteName;
+                }
+            }
+            
+            saveNotesToLocalStorage();
+            closeModal();
+            renderNotesList();
+        }
+        
+        function deleteSelectedNote() {
+            if (selectedNoteId === null) {
+                const username = currentUser.username.toLowerCase();
+                const notes = userNotes[username] || [];
+                if (notes.length === 0) {
+                    renderNotesList();
+                    return;
+                }
+                alert("Please select a note to delete");
+                return;
+            }
+            
+            if (confirm("Are you sure you want to delete this note?")) {
+                const username = currentUser.username.toLowerCase();
+                userNotes[username] = userNotes[username].filter(n => n.id !== selectedNoteId);
+                saveNotesToLocalStorage();
+                selectedNoteId = null;
+                renderNotesList();
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById("noteModal").style.display = "none";
+            currentModalAction = null;
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById("noteModal");
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Forgot Password Functions
+        let forgotPasswordCurrentUser = null;
+        let forgotPasswordUserRole = null;
+        
+        // Create User Functions
+        function openCreateUserModal() {
+            document.getElementById("newUserName").value = "";
+            document.getElementById("newUserPassword").value = "";
+            document.getElementById("newUserPasswordConfirm").value = "";
+            document.getElementById("createUserMessage").textContent = "";
+            document.getElementById("createUserModal").style.display = "block";
+        }
+        
+        function closeCreateUserModal() {
+            document.getElementById("createUserModal").style.display = "none";
+        }
+        
+        function submitCreateUser() {
+            const name = document.getElementById("newUserName").value.trim();
+            const pwd = document.getElementById("newUserPassword").value;
+            const pwdc = document.getElementById("newUserPasswordConfirm").value;
+            const msg = document.getElementById("createUserMessage");
+            
+            if (!name || !pwd || !pwdc) {
+                msg.textContent = "Please fill all fields.";
+                msg.style.color = "#e74c3c";
+                return;
+            }
+            if (pwd !== pwdc) {
+                msg.textContent = "Passwords do not match.";
+                msg.style.color = "#e74c3c";
+                return;
+            }
+            
+            // Demo behavior: queue request and notify
+            userCreateRequests.push({ name, password: pwd, status: 'pending' });
+            saveRequests();
+            msg.textContent = "✓ Approval request sent to Admin.";
+            msg.style.color = "#27ae60";
+            setTimeout(() => {
+                closeCreateUserModal();
+            }, 2000);
+        }
+        
+        function openForgotPasswordModal() {
+            document.getElementById("forgotUsername").value = "";
+            document.getElementById("forgotPasswordMessage").textContent = "";
+            document.getElementById("forgotPasswordModal").style.display = "block";
+        }
+        
+        function closeForgotPasswordModal() {
+            document.getElementById("forgotPasswordModal").style.display = "none";
+            document.getElementById("securityQuestionModal").style.display = "none";
+            document.getElementById("resetPasswordModal").style.display = "none";
+            document.getElementById("securityAnswer").value = "";
+            document.getElementById("newPassword").value = "";
+            document.getElementById("confirmPassword").value = "";
+            forgotPasswordCurrentUser = null;
+            forgotPasswordUserRole = null;
+        }
+        
+        function selectForgotPasswordAction() {
+            const username = document.getElementById("forgotUsername").value.trim();
+            const message = document.getElementById("forgotPasswordMessage");
+            
+            if (!username) {
+                message.textContent = "Please enter your username";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+            
+            if (!user) {
+                message.textContent = "Username not found";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            forgotPasswordCurrentUser = user;
+            forgotPasswordUserRole = user.role;
+            
+            if (user.role === "admin") {
+                // Admin - show security question
+                showSecurityQuestion();
+            } else {
+                // Normal user - request approval
+                passwordResetRequests.push({ username: user.username, status: 'pending' });
+                saveRequests();
+                message.textContent = "✓ Password reset request sent to Admin for approval!";
+                message.style.color = "#27ae60";
+                setTimeout(() => {
+                    closeForgotPasswordModal();
+                }, 2000);
+            }
+        }
+        
+        function showSecurityQuestion() {
+            document.getElementById("forgotPasswordModal").style.display = "none";
+            document.getElementById("securityQuestionModal").style.display = "block";
+            document.getElementById("securityQuestion").textContent = "Who helped you in making this Project?";
+            document.getElementById("securityAnswer").value = "";
+            document.getElementById("securityMessage").textContent = "";
+        }
+        
+        function verifySecurity() {
+            const answer = document.getElementById("securityAnswer").value.trim().toLowerCase();
+            const message = document.getElementById("securityMessage");
+            
+            if (answer === "github") {
+                // Correct answer - show password reset form
+                document.getElementById("securityQuestionModal").style.display = "none";
+                document.getElementById("resetPasswordModal").style.display = "block";
+                document.getElementById("newPassword").value = "";
+                document.getElementById("confirmPassword").value = "";
+                document.getElementById("resetMessage").textContent = "";
+            } else {
+                message.textContent = "✗ Incorrect answer, try again!";
+                message.style.color = "#e74c3c";
+            }
+        }
+        
+        function resetPassword() {
+            const newPassword = document.getElementById("newPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const message = document.getElementById("resetMessage");
+            
+            if (!newPassword || !confirmPassword) {
+                message.textContent = "Please fill in all fields";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                message.textContent = "Passwords don't match!";
+                message.style.color = "#e74c3c";
+                return;
+            }
+            
+            // Update the password
+            forgotPasswordCurrentUser.password = newPassword;
+            message.textContent = "✓ Password reset successfully! You can now login.";
+            message.style.color = "#27ae60";
+            
+            setTimeout(() => {
+                closeForgotPasswordModal();
+            }, 2000);
+        }
+        
+        // Initialize users list on page load
+        window.addEventListener("DOMContentLoaded", function() {
+            loadNotesFromLocalStorage();
+            loadRequests();
+            loadFilesFromLocalStorage();
+            loadUsers();
+            initializeUsersList();
+        });
+    </script>
+</body>
+</html>
